@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Street Dash — Free 3-Lane Endless Runner Web Game</title>
+    <meta
+      name="description"
+      content="Play Street Dash free online in your browser! Dodge oncoming metro trains from Mumbai to Tokyo & New York, surf hoverboards, earn daily login streak skins, and climb the verified Global Leaderboard."
+    />
+    <meta
+      name="keywords"
+      content="Street Dash, endless runner, subway runner web game, free browser arcade game, Mumbai metro runner, HTML5 runner game, PWA game"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#121728" />
+    <meta name="application-name" content="Street Dash" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Street Dash" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- OpenGraph Social Share Card -->
+    <meta property="og:site_name" content="Street Dash" />
+    <meta property="og:title" content="Street Dash — Free 3-Lane Endless Runner Web Game" />
+    <meta
+      property="og:description"
+      content="Sprint across 3-lane metro tracks from Mumbai to New York! Unlock rare skins, daily streak bonuses, hoverboards, and compete on the Global Leaderboard."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Street Dash — Free 3-Lane Endless Runner Web Game" />
+    <meta
+      name="twitter:description"
+      content="Play Street Dash free right on the web—no app store needed. Dodge trains, ride hoverboards, and compete globally!"
+    />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+
+    <!-- Schema.org VideoGame Structured Data for Google Search Rich Results -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Street Dash",
+        "description": "A vibrant 3-lane pseudo-3D endless runner web game featuring Mumbai, Tokyo, and New York metro tracks, hoverboards, pogo sticks, mystery boxes, daily word hunt, daily login streak skins, and a global leaderboard.",
+        "genre": ["Endless Runner", "Arcade", "Action"],
+        "gamePlatform": ["Web Browser", "Mobile Web", "PWA"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "playMode": "SinglePlayer",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Bungee&family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="overflow-hidden bg-[#121728] text-white antialiased select-none">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

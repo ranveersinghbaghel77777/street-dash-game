@@ -1,0 +1,6 @@
+{
+  "name": "Street Dash",
+  "description": "A vibrant 3-lane pseudo-3D endless runner game with trains, barriers, power-ups, unlockable runner skins, and procedural chiptune audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,407 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'ranveersinghbaghel77777@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSkinId(skinId) {
+      return skinId is string && skinId in [
+        'iron_man',
+        'captain_america',
+        'black_widow',
+        'hawkeye',
+        'hulk',
+        'thor',
+        'scarlet_witch',
+        'spider_man',
+        'black_panther',
+        'doctor_strange',
+        'doomsday'
+      ];
+    }
+
+    function isValidSkinIdList(skins, minSize) {
+      return skins is list &&
+        skins.size() >= minSize &&
+        skins.size() <= 11 &&
+        (skins.size() == 0 || skins[0] is string) &&
+        skins.hasOnly([
+          'iron_man',
+          'captain_america',
+          'black_widow',
+          'hawkeye',
+          'hulk',
+          'thor',
+          'scarlet_witch',
+          'spider_man',
+          'black_panther',
+          'doctor_strange',
+          'doomsday'
+        ]);
+    }
+
+    function isValidCareerStats(stats) {
+      return stats is map &&
+        stats.keys().hasAll([
+          'totalRuns',
+          'totalDistance',
+          'lifetimeCoins',
+          'bestRunCoins',
+          'bestRunDistance',
+          'highestLevel'
+        ]) &&
+        stats.keys().hasOnly([
+          'totalRuns',
+          'totalDistance',
+          'lifetimeCoins',
+          'bestRunCoins',
+          'bestRunDistance',
+          'highestLevel'
+        ]) &&
+        stats.totalRuns is int && stats.totalRuns >= 0 && stats.totalRuns <= 1000000 &&
+        stats.totalDistance is int && stats.totalDistance >= 0 && stats.totalDistance <= 500000000 &&
+        stats.lifetimeCoins is int && stats.lifetimeCoins >= 0 && stats.lifetimeCoins <= 50000000 &&
+        stats.bestRunCoins is int && stats.bestRunCoins >= 0 && stats.bestRunCoins <= 500000 &&
+        stats.bestRunDistance is int && stats.bestRunDistance >= 0 && stats.bestRunDistance <= 500000 &&
+        stats.highestLevel is int && stats.highestLevel >= 1 && stats.highestLevel <= 50;
+    }
+
+    function isValidClaimedAchievements(listVal) {
+      return listVal is list &&
+        listVal.size() <= 25 &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 64));
+    }
+
+    function isValidLoginStreak(streak) {
+      return streak is map &&
+        streak.keys().hasAll([
+          'currentStreak',
+          'longestStreak',
+          'totalDaysClaimed',
+          'cyclesCompleted',
+          'lastClaimDateKey',
+          'claimedSkinIds'
+        ]) &&
+        streak.keys().hasOnly([
+          'currentStreak',
+          'longestStreak',
+          'totalDaysClaimed',
+          'cyclesCompleted',
+          'lastClaimDateKey',
+          'claimedSkinIds'
+        ]) &&
+        streak.currentStreak is int && streak.currentStreak >= 0 && streak.currentStreak <= 5000 &&
+        streak.longestStreak is int && streak.longestStreak >= 0 && streak.longestStreak <= 5000 &&
+        streak.totalDaysClaimed is int && streak.totalDaysClaimed >= 0 && streak.totalDaysClaimed <= 5000 &&
+        streak.cyclesCompleted is int && streak.cyclesCompleted >= 0 && streak.cyclesCompleted <= 1000 &&
+        (streak.lastClaimDateKey == null || (streak.lastClaimDateKey is string && streak.lastClaimDateKey.size() <= 16)) &&
+        isValidSkinIdList(streak.claimedSkinIds, 0);
+    }
+
+    // --- Validation Blueprints (Pillar 2) ---
+    function isValidPlayerProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'bestScore',
+          'totalCoins',
+          'hoverboardCount',
+          'ownedSkins',
+          'selectedSkinId',
+          'careerStats',
+          'claimedAchievements',
+          'loginStreak',
+          'rewardAdDateKey',
+          'rewardAdClaimsToday',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'bestScore',
+          'totalCoins',
+          'hoverboardCount',
+          'ownedSkins',
+          'selectedSkinId',
+          'careerStats',
+          'claimedAchievements',
+          'loginStreak',
+          'rewardAdDateKey',
+          'rewardAdClaimsToday',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.email == request.auth.token.email &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        data.photoURL is string &&
+        data.photoURL.size() <= 512 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 50000000 &&
+        data.totalCoins is int && data.totalCoins >= 0 && data.totalCoins <= 5000000 &&
+        data.hoverboardCount is int && data.hoverboardCount >= 0 && data.hoverboardCount <= 999 &&
+        isValidSkinIdList(data.ownedSkins, 1) &&
+        isValidSkinId(data.selectedSkinId) &&
+        data.selectedSkinId in data.ownedSkins &&
+        isValidCareerStats(data.careerStats) &&
+        isValidClaimedAchievements(data.claimedAchievements) &&
+        isValidLoginStreak(data.loginStreak) &&
+        data.rewardAdDateKey is string && data.rewardAdDateKey.size() <= 16 &&
+        data.rewardAdClaimsToday is int && data.rewardAdClaimsToday >= 0 && data.rewardAdClaimsToday <= 5 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'bestScore',
+          'bestDistance',
+          'highestLevel',
+          'selectedSkinId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'bestScore',
+          'bestDistance',
+          'highestLevel',
+          'selectedSkinId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 60 &&
+        data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 50000000 &&
+        data.bestDistance is int && data.bestDistance >= 0 && data.bestDistance <= 500000 &&
+        data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 50 &&
+        isValidSkinId(data.selectedSkinId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll([
+          'authorUid',
+          'authorEmail',
+          'authorName',
+          'category',
+          'severity',
+          'summary',
+          'requestedChange',
+          'rawMessage',
+          'contextLabel',
+          'status',
+          'ownerNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid',
+          'authorEmail',
+          'authorName',
+          'category',
+          'severity',
+          'summary',
+          'requestedChange',
+          'rawMessage',
+          'contextLabel',
+          'status',
+          'ownerNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 160 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.category is string && data.category in ['Controls', 'Camera', 'Visuals', 'Gameplay', 'Feature', 'Other'] &&
+        data.severity is string && data.severity in ['low', 'medium', 'high'] &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 200 &&
+        data.requestedChange is string && data.requestedChange.size() >= 1 && data.requestedChange.size() <= 400 &&
+        data.rawMessage is string && data.rawMessage.size() >= 1 && data.rawMessage.size() <= 1000 &&
+        data.contextLabel is string && data.contextLabel.size() <= 120 &&
+        data.status is string && data.status in ['new', 'reviewed', 'resolved'] &&
+        data.ownerNote is string && data.ownerNote.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminUid} (Read-only self check; never writable from client) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Collection: /users/{userId} (PII Isolated to Owner or Game Admin) ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'photoURL',
+              'bestScore',
+              'totalCoins',
+              'hoverboardCount',
+              'ownedSkins',
+              'selectedSkinId',
+              'careerStats',
+              'claimedAchievements',
+              'loginStreak',
+              'rewardAdDateKey',
+              'rewardAdClaimsToday',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // --- Collection: /leaderboard/{userId} (Public Non-PII Global High Scores) ---
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.bestScore >= 0;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'bestScore',
+              'bestDistance',
+              'highestLevel',
+              'selectedSkinId',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // --- Collection: /feedback/{feedbackId} (Routed to Owner Admin Inbox) ---
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && isValidId(feedbackId) &&
+        (isAdmin() || existing().authorUid == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (isAdmin() || resource.data.authorUid == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(feedbackId) &&
+        isValidFeedback(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().authorEmail == request.auth.token.email &&
+        incoming().status == 'new' &&
+        incoming().ownerNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isVerifiedUser() &&
+        isValidId(feedbackId) &&
+        isValidFeedback(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().authorEmail == existing().authorEmail &&
+        incoming().authorName == existing().authorName &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'ownerNote',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(feedbackId) &&
+        (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+  }
+}

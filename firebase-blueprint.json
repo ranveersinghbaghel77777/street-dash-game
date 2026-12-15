@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Private player profile, progression, inventory, daily login streak, and anti-abuse reward caps.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest verified single-run score (0..50000000)"
+        },
+        "totalCoins": {
+          "type": "integer",
+          "description": "Player coin balance (0..5000000)"
+        },
+        "hoverboardCount": {
+          "type": "integer",
+          "description": "Remaining hoverboard stock (0..999)"
+        },
+        "ownedSkins": {
+          "type": "array",
+          "description": "Allowlisted owned hero skin IDs (1..11)"
+        },
+        "selectedSkinId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "enum": [
+            "iron_man",
+            "captain_america",
+            "black_widow",
+            "hawkeye",
+            "hulk",
+            "thor",
+            "scarlet_witch",
+            "spider_man",
+            "black_panther",
+            "doctor_strange",
+            "doomsday"
+          ]
+        },
+        "careerStats": {
+          "type": "object",
+          "description": "Aggregate career run counters"
+        },
+        "claimedAchievements": {
+          "type": "array",
+          "description": "Claimed achievement milestone IDs (0..25)"
+        },
+        "loginStreak": {
+          "type": "object",
+          "description": "Consecutive daily login streak state"
+        },
+        "rewardAdDateKey": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "rewardAdClaimsToday": {
+          "type": "integer",
+          "description": "Daily rewarded sponsor ad claim counter (0..5)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "bestScore",
+        "totalCoins",
+        "hoverboardCount",
+        "ownedSkins",
+        "selectedSkinId",
+        "careerStats",
+        "claimedAchievements",
+        "loginStreak",
+        "rewardAdDateKey",
+        "rewardAdClaimsToday",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public global leaderboard record with zero PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Best run score (0..50000000)"
+        },
+        "bestDistance": {
+          "type": "integer",
+          "description": "Best run distance in meters (0..500000)"
+        },
+        "highestLevel": {
+          "type": "integer",
+          "description": "Highest reached level (1..50)"
+        },
+        "selectedSkinId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "enum": [
+            "iron_man",
+            "captain_america",
+            "black_widow",
+            "hawkeye",
+            "hulk",
+            "thor",
+            "scarlet_witch",
+            "spider_man",
+            "black_panther",
+            "doctor_strange",
+            "doomsday"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "bestScore",
+        "bestDistance",
+        "highestLevel",
+        "selectedSkinId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerFeedback": {
+      "title": "PlayerFeedback",
+      "description": "Feedback submitted by signed-in players directly to the game owner inbox.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Controls", "Camera", "Visuals", "Gameplay", "Feature", "Other"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "requestedChange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "rawMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "contextLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "resolved"]
+        },
+        "ownerNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorEmail",
+        "authorName",
+        "category",
+        "severity",
+        "summary",
+        "requestedChange",
+        "rawMessage",
+        "contextLabel",
+        "status",
+        "ownerNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only admin registry managed strictly outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private authenticated player profile and cloud save data isolated to the owner or game admin."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public global high-score leaderboard containing only non-PII game statistics."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/PlayerFeedback" },
+      "description": "Player feedback submissions routed to the owner admin inbox with author-only self visibility."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Immutable admin allowlist checked by security rules."
+    }
+  }
+}
